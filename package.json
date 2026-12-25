@@ -1,0 +1,27 @@
+{
+  "name": "vengiance",
+  "version": "1.0.0",
+  "description": "Reality generation engine — image, video, audio, game from one scene graph",
+  "type": "module",
+  "main": "./index.js",
+  "exports": {
+    ".": "./index.js",
+    "./core/*": "./core/*.js",
+    "./assets/*": "./assets/*.js",
+    "./physics/*": "./physics/*.js",
+    "./audio/*": "./audio/*.js",
+    "./output/*": "./output/*.js",
+    "./mcp/*": "./mcp/*.js"
+  },
+  "scripts": {
+    "test": "node --test tests/",
+    "demo": "node cli.js demo",
+    "mcp": "node cli.js mcp"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.0.0"
+  },
+  "optionalDependencies": {
+    "three": "^0.170.0"
+  }
+}

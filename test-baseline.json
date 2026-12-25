@@ -1,0 +1,9 @@
+{
+  "name": "terrain-only",
+  "seed": 42,
+  "terrain": { "type": "hills", "width": 100, "depth": 100, "heightScale": 5 },
+  "sky": { "preset": "clear", "timeOfDay": 14 },
+  "camera": { "position": [10, 12, 20], "target": [-5, 0, -5], "fov": 50 },
+  "lighting": { "sunIntensity": 3.0, "ambientIntensity": 0.8 },
+  "render": { "maxSteps": 80, "surfaceDist": 0.004 }
+}

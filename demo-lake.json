@@ -1,0 +1,63 @@
+{
+  "name": "forest-lake",
+  "seed": 42,
+  "terrain": {
+    "type": "hills",
+    "width": 120,
+    "depth": 120,
+    "heightScale": 5
+  },
+  "sky": {
+    "preset": "clear",
+    "timeOfDay": 14
+  },
+  "camera": {
+    "type": "perspective",
+    "position": [10, 12, 20],
+    "target": [-5, 0, -5],
+    "fov": 50
+  },
+  "lighting": {
+    "sunAngle": [0.5, 0.8, 0.3],
+    "sunIntensity": 5.0,
+    "ambientIntensity": 1.2
+  },
+  "fog": {
+    "density": 0.003,
+    "color": [0.6, 0.7, 0.85]
+  },
+  "trees": [
+    { "species": "oak", "count": 8, "area": { "x": [-20, -5], "z": [-8, 8] }, "minSpacing": 5, "params": { "heightScale": 0.3 } },
+    { "species": "birch", "count": 5, "area": { "x": [-18, -8], "z": [-6, 6] }, "minSpacing": 5, "params": { "heightScale": 0.25 } }
+  ],
+  "grass": {
+    "species": "fescue",
+    "count": 2000,
+    "area": { "x": [-30, 30], "z": [-30, 30] }
+  },
+  "rocks": {
+    "types": ["granite", "basalt"],
+    "count": 15,
+    "area": { "x": [-30, 30], "z": [-30, 30] }
+  },
+  "water": {
+    "type": "lake",
+    "position": [0, 0, 2],
+    "width": 14,
+    "depth": 10
+  },
+  "animals": [],
+  "particles": {
+    "type": "fireflies",
+    "count": 20
+  },
+  "wind": {
+    "speed": 0.5,
+    "direction": 45,
+    "turbulence": 0.2
+  },
+  "render": {
+    "maxSteps": 80,
+    "surfaceDist": 0.004
+  }
+}

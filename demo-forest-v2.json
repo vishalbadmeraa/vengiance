@@ -1,0 +1,80 @@
+{
+  "name": "forest-meadow-v2",
+  "seed": 42,
+  "terrain": {
+    "type": "hills",
+    "width": 120,
+    "depth": 120,
+    "heightScale": 1.0
+  },
+  "sky": {
+    "preset": "sunset",
+    "timeOfDay": 17,
+    "color": [0.15, 0.25, 0.45],
+    "turbidity": 3
+  },
+  "camera": {
+    "type": "perspective",
+    "position": [15, 12, 18],
+    "target": [0, 2, 0],
+    "fov": 50
+  },
+  "lighting": {
+    "sunAngle": [0.6, 0.8, 0.3],
+    "sunIntensity": 2.5,
+    "ambientIntensity": 0.6,
+    "pointLights": [
+      { "position": [3, 1.5, -2], "color": [1, 0.8, 0.5], "intensity": 0.8, "radius": 8 },
+      { "position": [-5, 2, 4], "color": [0.6, 0.8, 1], "intensity": 0.5, "radius": 6 }
+    ]
+  },
+  "fog": {
+    "density": 0.005,
+    "color": [0.7, 0.65, 0.6]
+  },
+  "trees": [
+    {
+      "species": "pine",
+      "count": 40,
+      "area": { "x": [-45, 45], "z": [-45, 45] },
+      "minSpacing": 5
+    },
+    {
+      "species": "oak",
+      "count": 20,
+      "area": { "x": [-40, 40], "z": [-40, 40] },
+      "minSpacing": 6
+    }
+  ],
+  "grass": {
+    "species": "fescue",
+    "count": 60000,
+    "area": { "x": [-50, 50], "z": [-50, 50] }
+  },
+  "rocks": {
+    "types": ["granite", "basalt", "sandstone"],
+    "count": 40,
+    "area": { "x": [-40, 40], "z": [-40, 40] }
+  },
+  "water": {
+    "type": "lake",
+    "position": [-8, 0, 5],
+    "width": 12,
+    "depth": 8
+  },
+  "particles": {
+    "type": "fireflies",
+    "count": 80
+  },
+  "rendering": {
+    "quality": "high",
+    "textures": true,
+    "shadows": true
+  },
+  "render": {
+    "width": 1920,
+    "height": 1080,
+    "maxSteps": 100,
+    "surfaceDist": 0.004
+  }
+}

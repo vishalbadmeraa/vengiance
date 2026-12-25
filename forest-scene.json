@@ -1,0 +1,40 @@
+{
+  "name": "Ancient Forest",
+  "seed": 42,
+  "terrain": {
+    "type": "hills",
+    "width": 28,
+    "depth": 28,
+    "heightScale": 1.2,
+    "seed": 42
+  },
+  "sky": {
+    "preset": "clear_day",
+    "timeOfDay": 14
+  },
+  "trees": [
+    {
+      "species": "oak",
+      "count": 8
+    },
+    {
+      "species": "pine",
+      "count": 6
+    },
+    {
+      "species": "birch",
+      "count": 4
+    }
+  ],
+  "grass": {
+    "count": 25000,
+    "wind": 1
+  },
+  "water": {
+    "type": "lake",
+    "width": 12,
+    "depth": 8,
+    "level": -0.3
+  },
+  "details": true
+}

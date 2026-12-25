@@ -1,0 +1,76 @@
+{
+  "name": "forest-meadow",
+  "seed": 42,
+  "terrain": {
+    "type": "hills",
+    "width": 120,
+    "depth": 120,
+    "heightScale": 10
+  },
+  "sky": {
+    "preset": "sunset",
+    "timeOfDay": 17,
+    "color": [0.15, 0.25, 0.45],
+    "turbidity": 3
+  },
+  "camera": {
+    "type": "perspective",
+    "position": [15, 18, 22],
+    "target": [-2, 0, 0],
+    "fov": 55
+  },
+  "lighting": {
+    "sunAngle": [0.6, 0.8, 0.3],
+    "sunIntensity": 2.5,
+    "ambientIntensity": 0.6,
+    "pointLights": [
+      { "position": [3, 1.5, -2], "color": [1, 0.8, 0.5], "intensity": 0.8, "radius": 8 },
+      { "position": [-5, 2, 4], "color": [0.6, 0.8, 1], "intensity": 0.5, "radius": 6 }
+    ]
+  },
+  "fog": {
+    "density": 0.005,
+    "color": [0.7, 0.65, 0.6]
+  },
+  "trees": [
+    { "species": "oak", "count": 10, "area": { "x": [-25, 25], "z": [-25, 25] }, "minSpacing": 6, "params": { "heightScale": 0.3 } },
+    { "species": "pine", "count": 8, "area": { "x": [-30, 30], "z": [-30, 30] }, "minSpacing": 7, "params": { "heightScale": 0.3 } },
+    { "species": "birch", "count": 6, "area": { "x": [-15, 15], "z": [-15, 15] }, "minSpacing": 6, "params": { "heightScale": 0.25 } }
+  ],
+  "grass": {
+    "species": "fescue",
+    "count": 3000,
+    "area": { "x": [-35, 35], "z": [-35, 35] }
+  },
+  "rocks": {
+    "types": ["granite", "basalt", "sandstone"],
+    "count": 20,
+    "area": { "x": [-30, 30], "z": [-30, 30] }
+  },
+  "water": {
+    "type": "lake",
+    "position": [-8, 0, 5],
+    "width": 12,
+    "depth": 8
+  },
+  "animals": [
+    { "type": "deer", "count": 4, "area": { "x": [-20, 20], "z": [-20, 20] } },
+    { "type": "bird", "count": 8, "area": { "x": [-25, 25], "z": [-25, 25] } },
+    { "type": "butterfly", "count": 12, "area": { "x": [-10, 10], "z": [-10, 10] } }
+  ],
+  "particles": {
+    "type": "fireflies",
+    "count": 40
+  },
+  "wind": {
+    "speed": 0.6,
+    "direction": 45,
+    "turbulence": 0.3
+  },
+  "render": {
+    "width": 1920,
+    "height": 1080,
+    "maxSteps": 100,
+    "surfaceDist": 0.004
+  }
+}

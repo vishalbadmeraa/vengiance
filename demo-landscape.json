@@ -1,0 +1,17 @@
+{
+  "name": "landscape",
+  "seed": 42,
+  "terrain": { "type": "hills", "width": 100, "depth": 100, "heightScale": 6 },
+  "sky": { "preset": "clear", "timeOfDay": 11 },
+  "camera": { "position": [0, 5, 15], "target": [0, 2, -10], "fov": 50 },
+  "lighting": { "sunIntensity": 4.0, "ambientIntensity": 1.5 },
+  "fog": { "density": 0.002, "color": [0.7, 0.8, 0.9] },
+  "trees": [
+    { "species": "pine", "count": 6, "area": { "x": [-15, -8], "z": [-20, -10] }, "minSpacing": 4, "params": { "heightScale": 0.35 } },
+    { "species": "birch", "count": 4, "area": { "x": [8, 15], "z": [-22, -14] }, "minSpacing": 4, "params": { "heightScale": 0.3 } }
+  ],
+  "grass": { "species": "fescue", "count": 2000, "area": { "x": [-25, 25], "z": [-25, 25] } },
+  "rocks": { "types": ["granite"], "count": 10, "area": { "x": [-10, 10], "z": [-5, 5] } },
+  "water": { "type": "lake", "position": [0, 0, -3], "width": 20, "depth": 12 },
+  "render": { "maxSteps": 80, "surfaceDist": 0.004 }
+}

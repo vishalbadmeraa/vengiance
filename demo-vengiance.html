@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>VENGIANCE — Reality Generator</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{overflow:hidden;background:#000;font-family:'Segoe UI',sans-serif}
+canvas{display:block;filter:contrast(1.05) saturate(1.1)}
+#vignette{position:fixed;inset:0;pointer-events:none;z-index:5;background:radial-gradient(ellipse at center,transparent 50%,rgba(0,0,0,0.35) 100%)}
+#hud{position:fixed;top:12px;left:12px;color:rgba(255,255,255,0.75);font-size:11px;pointer-events:none;z-index:10;line-height:1.7;text-shadow:0 1px 3px rgba(0,0,0,0.6)}
+#hud b{color:#8cf}
+#ctrl{position:fixed;bottom:12px;left:50%;transform:translateX(-50%);display:flex;gap:14px;background:rgba(0,0,0,0.6);padding:10px 18px;border-radius:10px;backdrop-filter:blur(10px);z-index:10;flex-wrap:wrap;justify-content:center;border:1px solid rgba(255,255,255,0.08)}
+#ctrl label{color:rgba(255,255,255,0.65);font-size:10px;font-family:inherit}
+#ctrl input[type=range]{width:70px;accent-color:#6af}
+#ctrl button{background:rgba(100,160,255,0.12);border:1px solid rgba(100,160,255,0.25);color:rgba(200,220,255,0.8);padding:4px 12px;cursor:pointer;font-family:inherit;border-radius:5px;font-size:11px}
+#ctrl button:hover{background:rgba(100,160,255,0.25)}
+</style>
+</head>
+<body>
+<div id="vignette"></div>
+<div id="hud">
+  <b>VENGIANCE</b><br>
+  <span id="i-blades">0 blades</span> | 
+  <span id="i-trees">0 trees</span><br>
+  <span id="i-time">12:00</span> | 
+  <span id="i-fps">0 FPS</span>
+</div>
+<div id="ctrl">
+  <label>Density <input type="range" id="sl-d" min="5000" max="80000" value="30000"></label>
+  <label>Wind <input type="range" id="sl-w" min="0" max="3" value="1" step="0.05"></label>
+  <label>Height <input type="range" id="sl-h" min="0.2" max="1.5" value="0.7" step="0.01"></label>
+  <label>Time <input type="range" id="sl-t" min="0" max="24" value="14" step="0.1"></label>
+  <button id="btn-reset">Reset Cam</button>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="editor/scene-editor.js"></script>
+<script>
+(function(){
+var T=THREE,W=innerWidth,H=innerHeight;
+var scene,cam,ren,ctrl,field,skyMat,trees=[],time=0,fpsCount=0,fpsTime=0,sunLight;
+
+/* ── RNG ── */
+function RNG(s){this.s=s|0;this.t=s*1664525+1013904223|0}
+RNG.prototype.next=function(){this.t=this.t*1664525+1013904223|0;return((this.t>>>0)/4294967296)};
+
+/* ── Perlin ── */
+function Perlin(seed){
+  var r=new RNG(seed),p=new Uint8Array(256),i;
+  for(i=0;i<256;i++)p[i]=i;
+  for(i=255;i>0;i--){var j=r.next()*(i+1)|0,t=p[i];p[i]=p[j];p[j]=t}
+  this.p=new Uint8Array(512);for(i=0;i<512;i++)this.p[i]=p[i&255];
+}
+Perlin.prototype.n=function(x,y,z){
+  var P=this.p,X=Math.floor(x)&255,Y=Math.floor(y)&255,Z=Math.floor(z)&255;
+  x-=Math.floor(x);y-=Math.floor(y);z-=Math.floor(z);
+  var u=x*x*x*(x*(x*6-15)+10),v=y*y*y*(y*(y*6-15)+10),w=z*z*z*(z*(z*6-15)+10);
+  var A=P[X]+Y,AA=P[A]+Z,AB=P[A+1]+Z,B=P[X+1]+Y,BA=P[B]+Z,BB=P[B+1]+Z;
+  function l(a,b,t){return a+t*(b-a)}
+  function g(h,x,y,z){var v=h&15;return((v&1)?-(v<8?x:y):(v<8?x:y))+((v&2)?-(v<4?y:(v==12||v==14?x:z)):(v<4?y:(v==12||v==14?x:z)))}
+  return l(l(l(g(P[AA],x,y,z),g(P[BA],x-1,y,z),u),l(g(P[AB],x,y-1,z),g(P[BB],x-1,y-1,z),u),v),l(l(g(P[AA+1],x,y,z-1),g(P[BA+1],x-1,y,z-1),u),l(g(P[AB+1],x,y-1,z-1),g(P[BB+1],x-1,y-1,z-1),u),v),w);
+};
+Perlin.prototype.fbm=function(x,y,z,o){o=o||3;var v=0,a=1,m=0;for(var i=0;i<o;i++){v+=a*this.n(x,y,z);m+=a;a*=.5;x*=2;y*=2;z*=2}return v/m};
+
+/* ── Orbit Controls ── */
+function Orbit(cam,el){
+  this.cam=cam;this.el=el;this.tgt=new T.Vector3(0,0.3,0);this.on=true;
+  this.theta=Math.PI*0.3;this.phi=1.1;this.radius=7;
+  var s=this,drag=false,px,py;
+  el.onmousedown=function(e){drag=true;px=e.clientX;py=e.clientY};
+  el.onmousemove=function(e){if(!drag||!s.on)return;s.theta-=(e.clientX-px)*.003;s.phi=Math.max(.15,Math.min(1.45,s.phi-(e.clientY-py)*.003));px=e.clientX;py=e.clientY};
+  el.onmouseup=el.onmouseleave=function(){drag=false};
+  el.onwheel=function(e){s.radius=Math.max(2,Math.min(30,s.radius+e.deltaY*.005));e.preventDefault()};
+  this.update=function(){
+    var x=s.radius*Math.sin(s.phi)*Math.sin(s.theta);
+    var y=s.radius*Math.cos(s.phi);
+    var z=s.radius*Math.sin(s.phi)*Math.cos(s.theta);
+    cam.position.set(s.tgt.x+x,s.tgt.y+y,s.tgt.z+z);
+    cam.lookAt(s.tgt);
+  };
+}
+
+/* ══════════════════════════════════════════════════
+   GRASS — 6-segment blade, SSS shader, wind
+   ══════════════════════════════════════════════════ */
+var BSEGS=6,BW=0.02;
+function bladeGeo(){
+  var v=[],u=[],ix=[];
+  for(var i=0;i<=BSEGS;i++){
+    var t=i/BSEGS,w=BW*(1-t)*(1-t);
+    v.push(-w,t,0,w,t,0);u.push(0,t,1,t);
+    if(i<BSEGS){var b=i*2;ix.push(b,b+1,b+2,b+1,b+3,b+2)}
+  }
+  return{v:new Float32Array(v),u:new Float32Array(u),ix:new Uint32Array(ix)}
+}
+var BG=bladeGeo();
+
+var gVS=[
+'attribute float aS,aP,aB;',
+'attribute vec3 aC;',
+'uniform float uT,uW,uH;',
+'varying vec3 vC,vN,vW;',
+'varying float vAO,vH,vF;',
+'float tn(vec3 p){return sin(p.x*1.7+p.z*.9)*.4+sin(p.x*.3+p.y*2.1+p.z*1.3)*.3+sin(p.x*3.1-p.z*2.7+p.y*.5)*.3}',
+'void main(){',
+'float t=position.y,h=aS*uH;',
+'float ph=aP+uT*.6;',
+'float w1=sin(ph+position.x*1.8+position.z*.7);',
+'float w2=sin(ph*.7+position.x*.4-position.z*1.5)*.5;',
+'float tb=tn(vec3(position.x*.5+uT*.15,uT*.1,position.z*.5));',
+'float w=(w1*.5+w2*.3+tb*.2)*uW;',
+'float b=w*t*t*t*.8,n=aB*.15*t*t;',
+'float wd=sin(uT*.05)*.3+.7;',
+'vec3 pos=position;pos.y*=h;pos.x+=b*wd+n;pos.z+=b*(1.-wd)*.4;',
+'vC=aC*mix(.6,1.1,t);vN=normalize(vec3(-(b*3.+n*2.)*wd,1.,-b*3.*(1.-wd)*.4));',
+'vAO=mix(.15,1.,pow(t,.4));vH=t;vW=(modelMatrix*vec4(pos,1.)).xyz;',
+'vec4 mv=modelViewMatrix*vec4(pos,1.);gl_Position=projectionMatrix*mv;vF=1.-exp(-dot(mv.xyz,mv.xyz)*.004);}'
+].join('\n');
+
+var gFS=[
+'precision highp float;',
+'varying vec3 vC,vN,vW;',
+'varying float vAO,vH,vF;',
+'uniform vec3 uSD,uSC,uSkyC;',
+'void main(){',
+'vec3 N=normalize(vN),L=normalize(uSD),V=normalize(cameraPosition-vW),H=normalize(L+V);',
+'float ndl=dot(N,L);',
+'float bl=clamp(-ndl*.5+.3,0.,1.);',
+'float sss=bl*.6*vH;',
+'float df=clamp(ndl*.6+.4,0.,1.);',
+'float fr=pow(1.-max(dot(N,V),0.),3.)*.5;',
+'float sp=pow(max(dot(N,H),0.),80.)*.2;',
+'vec3 c=vC*(uSkyC*.25+uSC*df+vec3(.3,.8,.1)*sss)+uSC*fr+vec3(sp);',
+'c*=vAO;c=mix(c,uSkyC,vF*.7);',
+'c=c*(2.51*c+.03)/(c*(2.43*c+.59)+.14);c=clamp(c,0.,1.);c=pow(c,vec3(1./2.2));',
+'gl_FragColor=vec4(c,1.);}'
+].join('\n');
+
+function mkGrass(count,bh,w){
+  var N=count,P=new Perlin(42),R=new RNG(42),cl=new Perlin(142);
+  var iPos=new Float32Array(N*3),iS=new Float32Array(N),iP=new Float32Array(N),iB=new Float32Array(N),iC=new Float32Array(N*3);
+  for(var i=0;i<N;i++){
+    var x,z,at=0;
+    while(at<30){x=(R.next()-.5)*16;z=(R.next()-.5)*16;if(R.next()<cl.fbm(x*.8,0,z*.8,3)*.35+.15)break;at++}
+    iPos[i*3]=x;iPos[i*3+2]=z;
+    iS[i]=P.n(x*2,0,z*2)*.3+R.next()*.25+.5;
+    iP[i]=R.next()*6.28;iB[i]=(R.next()-.5)*.6;
+    var vh=P.n(x*3,0,z*3)*.12,br=.4+R.next()*.4;
+    iC[i*3]=Math.max(0,Math.min(1,.35*(1+vh*.5)));
+    iC[i*3+1]=Math.max(0,Math.min(1,.35*(.85+br*.4+vh)));
+    iC[i*3+2]=Math.max(0,Math.min(1,.08*(1-vh*3)));
+  }
+  var vPB=(BSEGS+1)*2,tV=N*vPB,tI=N*BSEGS*6;
+  var pos=new Float32Array(tV*3),uv=new Float32Array(tV*2),ix=new Uint32Array(tI);
+  var aS=new Float32Array(tV),aP=new Float32Array(tV),aB=new Float32Array(tV),aC=new Float32Array(tV*3);
+  for(var i=0;i<N;i++){
+    var vo=i*vPB*3,uo=i*vPB*2,ii=i*BSEGS*6;
+    for(var v=0;v<vPB;v++){
+      pos[vo+v*3]=BG.v[v*3]+iPos[i*3];pos[vo+v*3+1]=BG.v[v*3+1]*iS[i];pos[vo+v*3+2]=BG.v[v*3+2]+iPos[i*3+2];
+      uv[uo+v*2]=BG.u[v*2];uv[uo+v*2+1]=BG.u[v*2+1];
+      aS[i*vPB+v]=iS[i];aP[i*vPB+v]=iP[i];aB[i*vPB+v]=iB[i];
+      aC[(i*vPB+v)*3]=iC[i*3];aC[(i*vPB+v)*3+1]=iC[i*3+1];aC[(i*vPB+v)*3+2]=iC[i*3+2];
+    }
+    for(var j=0;j<BSEGS*6;j++)ii+j<BSEGS*6?(ix[ii+j]=BG.ix[j]+i*vPB):0;
+  }
+  var geo=new T.BufferGeometry();
+  geo.setAttribute('position',new T.BufferAttribute(pos,3));
+  geo.setAttribute('uv',new T.BufferAttribute(uv,2));
+  geo.setAttribute('aS',new T.BufferAttribute(aS,1));
+  geo.setAttribute('aP',new T.BufferAttribute(aP,1));
+  geo.setAttribute('aB',new T.BufferAttribute(aB,1));
+  geo.setAttribute('aC',new T.BufferAttribute(aC,3));
+  geo.setIndex(new T.BufferAttribute(ix,1));
+  var mat=new T.ShaderMaterial({
+    uniforms:{uT:{value:0},uW:{value:w},uH:{value:bh},
+      uSD:{value:new T.Vector3(.4,.7,.3).normalize()},
+      uSC:{value:new T.Color(1,.92,.75)},uSkyC:{value:new T.Color(.45,.55,.7)}},
+    vertexShader:gVS,fragmentShader:gFS,side:T.DoubleSide
+  });
+  var mesh=new T.Mesh(geo,mat);mesh.frustumCulled=false;
+  mesh.userData.noEdit=true; // grass field is a single 30k-blade draw — not editable
+  scene.add(mesh);
+  return{mesh:mesh,mat:mat,update:function(t,w){mat.uniforms.uT.value=t;mat.uniforms.uW.value=w}};
+}
+
+/* ══════════════════════════════════════════════════
+   SKY — Rayleigh + sun glow + horizon haze
+   ══════════════════════════════════════════════════ */
+var skyVS='varying vec3 d;void main(){d=position;vec4 p=projectionMatrix*modelViewMatrix*vec4(position,1.);gl_Position=p.xyww;}';
+var skyFS=[
+'precision highp float;varying vec3 d;uniform vec3 uSD;',
+'void main(){',
+'vec3 n=normalize(d);float h=n.y;',
+'vec3 zen=vec3(.25,.45,.75),hor=vec3(.75,.82,.88);',
+'vec3 c=mix(hor,zen,clamp(pow(max(h,0.),.6),0.,1.));',
+'float sd=max(dot(n,normalize(uSD)),0.);',
+'c+=vec3(1.,.95,.8)*(pow(sd,64.)*2.5+pow(sd,8.)*.4);',
+'c+=vec3(.8,.75,.7)*exp(-max(h,0.)*4.)*.5;',
+'if(h<0.)c=mix(vec3(.35,.45,.25),vec3(.5,.55,.4),clamp(-h*5.,0.,1.));',
+'c=c*(2.51*c+.03)/(c*(2.43*c+.59)+.14);c=clamp(c,0.,1.);c=pow(c,vec3(1./2.2));',
+'gl_FragColor=vec4(c,1.);}'
+].join('\n');
+
+/* ══════════════════════════════════════════════════
+   TREES — procedural with branches + leaf clusters
+   ══════════════════════════════════════════════════ */
+function mkTree(x,z,seed){
+  var R=new RNG(seed),gr=new Perlin(seed);
+  var g=new T.Group();g.position.set(x,0,z);
+  var tH=1.5+R.next()*1.5,tR=.05+R.next()*.05;
+
+  // Trunk
+  var tGeo=new T.CylinderGeometry(tR*.35,tR,tH,6,4);
+  var tP=tGeo.attributes.position;
+  for(var i=0;i<tP.count;i++){
+    var y=tP.getY(i);
+    tP.setX(i,tP.getX(i)+Math.sin(y/tH*Math.PI)*tH*.06);
+  }
+  tGeo.computeVertexNormals();
+  var tMat=new T.MeshStandardMaterial({color:0x4a3525,roughness:.95});
+  var trunk=new T.Mesh(tGeo,tMat);
+  trunk.position.y=tH/2;trunk.castShadow=true;trunk.receiveShadow=true;
+  g.add(trunk);
+
+  // Branches
+  var bc=3+Math.floor(R.next()*3);
+  for(var i=0;i<bc;i++){
+    var bH=.3+R.next()*.4,bR=tR*.25;
+    var bG=new T.CylinderGeometry(bR*.3,bR,bH,4,1);
+    var bM=new T.Mesh(bG,tMat);
+    var a=R.next()*6.28,ht=tH*(.4+R.next()*.5),d=tR*2+R.next()*.15;
+    bM.position.set(Math.cos(a)*d,ht,Math.sin(a)*d);
+    bM.rotation.z=Math.cos(a)*(.3+R.next()*.5);bM.rotation.x=Math.sin(a)*(.3+R.next()*.5);
+    g.add(bM);
+  }
+
+  // Leaves — 8-12 clusters with distortion
+  var cY=tH+.3,lc=8+Math.floor(R.next()*4);
+  var leafColors=[[.2,.55,.12],[.15,.5,.1],[.22,.48,.15],[.18,.42,.08]];
+  for(var i=0;i<lc;i++){
+    var r=.25+R.next()*.4;
+    var lGeo=new T.SphereGeometry(r,6,5);
+    var lP=lGeo.attributes.position;
+    for(var v=0;v<lP.count;v++){
+      var vx=lP.getX(v),vy=lP.getY(v),vz=lP.getZ(v);
+      var ns=gr.n(vx*3+seed,vy*3,vz*3)*.12;
+      lP.setX(v,vx+ns);lP.setY(v,vy+ns*.5);lP.setZ(v,vz+ns);
+    }
+    lGeo.computeVertexNormals();
+    var cc=leafColors[i%leafColors.length];
+    var lM=new T.MeshStandardMaterial({color:new T.Color(cc[0]+R.next()*.08,cc[1]+R.next()*.08,cc[2]+R.next()*.04),roughness:.85});
+    var leaf=new T.Mesh(lGeo,lM);
+    leaf.position.set((R.next()-.5)*1.1,cY+(R.next()-.5)*.7,(R.next()-.5)*1.1);
+    leaf.scale.y=.65+R.next()*.35;
+    leaf.castShadow=true;leaf.receiveShadow=true;
+    g.add(leaf);
+  }
+  scene.add(g);
+  return g;
+}
+
+/* ══════════════════════════════════════════════════
+   TERRAIN — textured undulating ground
+   ══════════════════════════════════════════════════ */
+function mkGround(){
+  var geo=new T.PlaneGeometry(28,28,80,80);
+  var P=new Perlin(777),pos=geo.attributes.position;
+  var cols=new Float32Array(pos.count*3);
+  for(var i=0;i<pos.count;i++){
+    var x=pos.getX(i),z=pos.getZ(i);
+    var h=P.fbm(x*.2,0,z*.2,4)*.4+P.n(x*.8,0,z*.8)*.08;
+    pos.setY(i,h);
+    var nh=(h+.2)/.6;
+    var r=.22+nh*.15+P.n(x*2,0,z*2)*.03;
+    var g=.35+nh*.1+P.n(x*3,1,z*3)*.02;
+    var b=.12+nh*.05;
+    cols[i*3]=r;cols[i*3+1]=g;cols[i*3+2]=b;
+  }
+  geo.setAttribute('color',new T.BufferAttribute(cols,3));
+  geo.computeVertexNormals();
+  var m=new T.Mesh(geo,new T.MeshStandardMaterial({vertexColors:true,roughness:.95}));
+  m.rotation.x=-Math.PI/2;m.position.y=-.08;m.receiveShadow=true;
+  m.userData.noEdit=true; // ground plane is scenery, not a prop
+  return m;
+}
+
+/* ══════════════════════════════════════════════════
+   FLOWERS + ROCKS
+   ══════════════════════════════════════════════════ */
+function mkFlowers(){
+  var R=new RNG(999),cols=[0xFF6B8A,0xFFD93D,0xFF8C42,0xC084FC,0xFF5757,0xFFFFFF];
+  for(var i=0;i<80;i++){
+    var x=(R.next()-.5)*16,z=(R.next()-.5)*16;
+    var col=cols[R.next()*cols.length|0];
+    var sH=.06+R.next()*.06;
+    var stem=new T.Mesh(new T.CylinderGeometry(.003,.003,sH,3),new T.MeshStandardMaterial({color:0x2d5a1e}));
+    stem.position.set(x,sH/2,z);scene.add(stem);
+    for(var p=0;p<5;p++){
+      var petal=new T.Mesh(new T.SphereGeometry(.01+R.next()*.008,4,3),new T.MeshStandardMaterial({color:col,roughness:.6}));
+      var a=(p/5)*6.28+R.next()*.3;
+      petal.position.set(x+Math.cos(a)*.012,sH+.004,z+Math.sin(a)*.012);
+      petal.scale.y=.4;scene.add(petal);
+    }
+  }
+}
+
+function mkRocks(){
+  var R=new RNG(888);
+  for(var i=0;i<25;i++){
+    var x=(R.next()-.5)*14,z=(R.next()-.5)*14,r=.04+R.next()*.1;
+    var geo=new T.DodecahedronGeometry(r,0);
+    var pos=geo.attributes.position;
+    for(var v=0;v<pos.count;v++)pos.setY(v,pos.getY(v)*(.4+R.next()*.3));
+    geo.computeVertexNormals();
+    var gr=.25+R.next()*.2;
+    var rock=new T.Mesh(geo,new T.MeshStandardMaterial({color:new T.Color(gr,gr*.95,gr*.9),roughness:.9}));
+    rock.position.set(x,r*.12,z);rock.rotation.set(R.next(),R.next(),R.next());
+    rock.castShadow=true;rock.receiveShadow=true;scene.add(rock);
+  }
+}
+
+/* ══════════════════════════════════════════════════
+   FIREFLIES — animated glow particles
+   ══════════════════════════════════════════════════ */
+var fireflies=[];
+function mkFireflies(){
+  var R=new RNG(555);
+  for(var i=0;i<40;i++){
+    var geo=new T.SphereGeometry(.015,4,4);
+    var mat=new T.MeshBasicMaterial({color:0xCCFF44,transparent:true,opacity:0.8});
+    var ff=new T.Mesh(geo,mat);
+    ff.position.set((R.next()-.5)*14,.2+R.next()*.8,(R.next()-.5)*14);
+    scene.add(ff);
+    fireflies.push({mesh:ff,phase:R.next()*6.28,speed:.3+R.next()*.5,baseY:ff.position.y,drift:new T.Vector3((R.next()-.5)*2,R.next()*.3,(R.next()-.5)*2)});
+  }
+}
+
+/* ══════════════════════════════════════════════════
+   INIT
+   ══════════════════════════════════════════════════ */
+function init(){
+  scene=new T.Scene();
+  cam=new T.PerspectiveCamera(45,W/H,.1,200);
+  cam.position.set(5,2.5,7);
+
+  ren=new T.WebGLRenderer({antialias:true});
+  ren.setSize(W,H);ren.setPixelRatio(Math.min(devicePixelRatio,2));
+  ren.toneMapping=T.ACESFilmicToneMapping;ren.toneMappingExposure=.9;
+  ren.shadowMap.enabled=true;ren.shadowMap.type=T.PCFSoftShadowMap;
+  document.body.prepend(ren.domElement);
+
+  ctrl=new Orbit(cam,ren.domElement);
+
+  // Sky dome
+  var skyG=new T.SphereGeometry(100,16,16);
+  var skyM=new T.ShaderMaterial({uniforms:{uSD:{value:new T.Vector3(.4,.7,.3).normalize()}},vertexShader:skyVS,fragmentShader:skyFS,side:T.BackSide,depthWrite:false});
+  skyMat=skyM;var skyMesh=new T.Mesh(skyG,skyM);skyMesh.name='skyDome';scene.add(skyMesh);
+
+  // Ground
+  scene.add(mkGround());
+
+  // Lighting
+  scene.add(new T.HemisphereLight(0x87CEEB,0x3a5a2a,.6));
+  sunLight=new T.DirectionalLight(0xFFEEDD,1.8);
+  sunLight.position.set(8,12,5);sunLight.castShadow=true;
+  sunLight.shadow.mapSize.set(2048,2048);
+  sunLight.shadow.camera.near=.5;sunLight.shadow.camera.far=35;
+  sunLight.shadow.camera.left=-12;sunLight.shadow.camera.right=12;
+  sunLight.shadow.camera.top=12;sunLight.shadow.camera.bottom=-12;
+  sunLight.shadow.bias=-.001;sunLight.shadow.normalBias=.02;
+  scene.add(sunLight);
+  scene.add(new T.AmbientLight(0x334466,.3));
+
+  // Trees (15-18 with Poisson-like spacing)
+  var tRng=new RNG(42);
+  for(var i=0;i<18;i++){
+    var x=(tRng.next()-.5)*18,z=(tRng.next()-.5)*18;
+    if(Math.abs(x)<1.2&&Math.abs(z)<1.2)continue;
+    var tree=mkTree(x,z,42+i*100);trees.push(tree);
+  }
+
+  // Details
+  mkFlowers();mkRocks();mkFireflies();
+
+  // Grass
+  buildGrass(30000,.7,1);
+
+  // Events
+  document.getElementById('sl-d').addEventListener('input',rebuild);
+  document.getElementById('sl-h').addEventListener('input',rebuild);
+  document.getElementById('btn-reset').addEventListener('click',function(){
+    ctrl.theta=Math.PI*.3;ctrl.phi=1.1;ctrl.radius=7;
+    ctrl.tgt.set(0,.3,0);ctrl.update();
+  });
+
+  document.getElementById('i-blades').textContent='30,000 blades';
+  document.getElementById('i-trees').textContent=trees.length+' trees';
+
+  animate();
+
+  // Scene editor hook — lets users select/drag/slider-tune every prop.
+  window.VengianceDemo={scene:scene,cam:cam,ren:ren,ctrl:ctrl};
+  if(window.VengianceEditor){
+    window.vengianceEditor=VengianceEditor.attach({
+      scene:scene,camera:cam,renderer:ren,dom:ren.domElement,orbit:ctrl
+    });
+  }
+}
+
+function buildGrass(count,h,w){
+  if(field){
+    scene.remove(field.mesh);
+    field.mesh.geometry.dispose();field.mesh.material.dispose();
+  }
+  field=mkGrass(count,h,w);
+  document.getElementById('i-blades').textContent=count.toLocaleString()+' blades';
+}
+
+function rebuild(){
+  var d=+document.getElementById('sl-d').value;
+  var h=+document.getElementById('sl-h').value;
+  var w=+document.getElementById('sl-w').value;
+  buildGrass(d,h,w);
+}
+
+/* ══════════════════════════════════════════════════
+   ANIMATION LOOP
+   ══════════════════════════════════════════════════ */
+function animate(){
+  requestAnimationFrame(animate);
+  time+=.016;
+
+  var w=+document.getElementById('sl-w').value;
+  var tod=+document.getElementById('sl-t').value;
+
+  // FPS
+  fpsCount++;
+  if(time-fpsTime>1){
+    document.getElementById('i-fps').textContent=fpsCount+' FPS';
+    fpsCount=0;fpsTime=time;
+  }
+
+  // Time display
+  var hr=tod|0,mn=((tod%1)*60)|0;
+  document.getElementById('i-time').textContent=(hr<10?'0':'')+hr+':'+(mn<10?'0':'')+mn;
+
+  // Sun position from time of day
+  var sunAngle=((tod-6)/12)*Math.PI;
+  var sx=Math.cos(sunAngle)*.7,sy=Math.sin(sunAngle);
+
+  // Update directional light
+  sunLight.position.set(sx*12,sy*12,5);
+  sunLight.intensity=Math.max(0,sy)*2;
+  var sf=Math.max(0,sy);
+  sunLight.color.setRGB(1,.6+sf*.35,.3+sf*.55);
+
+  // Sky
+  skyMat.uniforms.uSD.value.set(sx,Math.max(sy,.05),.3).normalize();
+
+  // Grass wind
+  if(field)field.update(time,w);
+
+  // Fireflies
+  for(var i=0;i<fireflies.length;i++){
+    var ff=fireflies[i];
+    ff.mesh.position.x+=Math.sin(time*ff.speed+ff.phase)*.001*ff.drift.x;
+    ff.mesh.position.y=ff.baseY+Math.sin(time*ff.speed*.7+ff.phase)*.15;
+    ff.mesh.position.z+=Math.cos(time*ff.speed+ff.phase)*.001*ff.drift.z;
+    ff.mesh.material.opacity=.3+Math.sin(time*2+ff.phase*3)*.5;
+  }
+
+  ctrl.update();
+  ren.render(scene,cam);
+}
+
+init();
+})();
+</script>
+</body>
+</html>

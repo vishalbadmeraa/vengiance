@@ -1,0 +1,36 @@
+{
+  "name": "cloth-banner-over-landscape",
+  "seed": 42,
+  "terrain": { "type": "hills", "width": 100, "depth": 100, "heightScale": 6 },
+  "sky": { "preset": "clear", "timeOfDay": 11 },
+  "camera": { "position": [0, 5, 15], "target": [0, 2, -10], "fov": 50 },
+  "lighting": { "sunIntensity": 4.0, "ambientIntensity": 1.5 },
+  "fog": { "density": 0.002, "color": [0.7, 0.8, 0.9] },
+  "trees": [
+    { "species": "pine", "count": 6, "area": { "x": [-15, -8], "z": [-20, -10] }, "minSpacing": 4, "params": { "heightScale": 0.35 } },
+    { "species": "birch", "count": 4, "area": { "x": [8, 15], "z": [-22, -14] }, "minSpacing": 4, "params": { "heightScale": 0.3 } }
+  ],
+  "water": { "type": "lake", "position": [0, 0, -3], "width": 20, "depth": 12 },
+  "cloth": {
+    "system": "cloth-pbd",
+    "module": "physics/cloth.js",
+    "class": "VENGIANCE_Cloth",
+    "gapId": "E3",
+    "widthSegs": 12,
+    "heightSegs": 8,
+    "width": 8,
+    "height": 5,
+    "origin": { "x": -4, "y": 7, "z": 0 },
+    "pinned": "top",
+    "mass": 0.15,
+    "gravity": { "x": 0, "y": -9.81, "z": 0 },
+    "windStrength": 2.5,
+    "windDirection": { "x": 1, "y": 0.15, "z": 0.4 },
+    "windVariation": 0.5,
+    "solverIterations": 5,
+    "dt": 0.016666666666666666,
+    "steps": 120,
+    "damping": 0.05
+  },
+  "render": { "width": 480, "height": 270, "maxSteps": 80, "surfaceDist": 0.004 }
+}

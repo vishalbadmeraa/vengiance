@@ -1,0 +1,29 @@
+{
+  "name": "terrain-test",
+  "seed": 42,
+  "terrain": {
+    "type": "hills",
+    "width": 120,
+    "depth": 120,
+    "heightScale": 5
+  },
+  "sky": {
+    "preset": "clear",
+    "timeOfDay": 12
+  },
+  "camera": {
+    "type": "perspective",
+    "position": [0, 6, 15],
+    "target": [0, 0, 0],
+    "fov": 55
+  },
+  "lighting": {
+    "sunAngle": [0.5, 0.8, 0.3],
+    "sunIntensity": 2.5,
+    "ambientIntensity": 0.6
+  },
+  "render": {
+    "maxSteps": 80,
+    "surfaceDist": 0.004
+  }
+}

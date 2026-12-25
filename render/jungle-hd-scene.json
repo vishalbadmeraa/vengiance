@@ -1,0 +1,33 @@
+{
+  "mode": "video",
+  "audio": {
+    "recipes": [{ "kind": "bed", "params": { "mood": "epic" } }],
+    "duration": 2
+  },
+  "composer": {
+    "terrain": { "type": "forest_hills", "width": 100, "depth": 100, "heightScale": 10 },
+    "sky": { "timeOfDay": "morning", "weather": "mist", "preset": "dappled emerald" },
+    "lighting": { "sunIntensity": 1.2, "ambientIntensity": 0.42, "warmth": 0.92 },
+    "wind": { "strength": 0.4, "direction": 0 },
+    "trees": ["banyan", "palm", "banyan", "palm"],
+    "grass": ["fescue"],
+    "rocks": 18,
+    "water": true,
+    "animals": ["birds", "deer"],
+    "particles": "mist",
+    "props": [],
+    "decorations": []
+  },
+  "duration": 2,
+  "fps": 24,
+  "width": 1920,
+  "height": 1080,
+  "calibration": [
+    { "index": 0, "time": 0, "vibe": 0.3, "resonance": 0.56, "feel": "lush", "importance": 0.35, "depth": 3, "camera": { "x": -0.08, "y": 4, "zoom": 1, "move": "orbit", "angle": 0 }, "light": { "brightness": 0.4, "warmth": 0.6, "hueShift": 0, "contrast": 0.55, "focus": 2.4, "flare": 0.05 } },
+    { "index": 1, "time": 0.4, "vibe": 0.45, "resonance": 0.6, "feel": "dense", "importance": 0.4, "depth": 4, "camera": { "x": 0.1, "y": 10, "zoom": 1.04, "move": "orbit", "angle": 0.6 }, "light": { "brightness": 0.5, "warmth": 0.65, "hueShift": 0, "contrast": 0.6, "focus": 2.6, "flare": 0.08 } },
+    { "index": 2, "time": 0.8, "vibe": 0.6, "resonance": 0.7, "feel": "lush", "importance": 0.5, "depth": 4, "camera": { "x": 0.3, "y": 16, "zoom": 1.1, "move": "orbit", "angle": 1.2 }, "light": { "brightness": 0.6, "warmth": 0.7, "hueShift": 0, "contrast": 0.62, "focus": 2.8, "flare": 0.1 } },
+    { "index": 3, "time": 1.2, "vibe": 0.55, "resonance": 0.65, "feel": "epic", "importance": 0.55, "depth": 5, "camera": { "x": 0.5, "y": 22, "zoom": 1.16, "move": "orbit", "angle": 1.9 }, "light": { "brightness": 0.7, "warmth": 0.75, "hueShift": 0, "contrast": 0.66, "focus": 3.0, "flare": 0.12 } },
+    { "index": 4, "time": 1.6, "vibe": 0.7, "resonance": 0.7, "feel": "dense", "importance": 0.5, "depth": 4, "camera": { "x": 0.4, "y": 18, "zoom": 1.12, "move": "orbit", "angle": 2.6 }, "light": { "brightness": 0.65, "warmth": 0.72, "hueShift": 0, "contrast": 0.64, "focus": 2.9, "flare": 0.1 } },
+    { "index": 5, "time": 2, "vibe": 0.5, "resonance": 0.6, "feel": "lush", "importance": 0.4, "depth": 3, "camera": { "x": 0.2, "y": 8, "zoom": 1.05, "move": "orbit", "angle": 3.2 }, "light": { "brightness": 0.5, "warmth": 0.65, "hueShift": 0, "contrast": 0.6, "focus": 2.7, "flare": 0.08 } }
+  ]
+}

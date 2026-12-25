@@ -1,0 +1,33 @@
+{
+  "name": "@vritta/native-physics",
+  "version": "1.0.0",
+  "description": "Vritta native physics modules — C++ WASM accelerated cloth, fluid, rigid body, BVH, and path tracing solvers",
+  "main": "index.js",
+  "types": "index.d.ts",
+  "scripts": {
+    "build:all": "npm run build:wasm:cloth && npm run build:wasm:fluid && npm run build:wasm:rigid && npm run build:wasm:bvh && npm run build:wasm:pt",
+    "build:wasm:cloth": "emcmake cmake -B build/wasm -S cpp/physics -DBUILD_WASM=ON -DBUILD_NATIVE=OFF && cmake --build build/wasm --target vengiance-physics-wasm",
+    "build:wasm:fluid": "emcmake cmake -B build/wasm -S cpp/physics -DBUILD_WASM=ON -DBUILD_NATIVE=OFF && cmake --build build/wasm --target vengiance-physics-wasm",
+    "build:wasm:rigid": "emcmake cmake -B build/wasm -S cpp/physics -DBUILD_WASM=ON -DBUILD_NATIVE=OFF && cmake --build build/wasm --target vengiance-physics-wasm",
+    "build:wasm:bvh": "emcmake cmake -B build/wasm -S cpp/physics -DBUILD_WASM=ON -DBUILD_NATIVE=OFF && cmake --build build/wasm --target vengiance-physics-wasm",
+    "build:wasm:pt": "emcmake cmake -B build/wasm -S cpp/physics -DBUILD_WASM=ON -DBUILD_NATIVE=OFF && cmake --build build/wasm --target vengiance-physics-wasm",
+    "build:native": "cmake -B build/native -S cpp/physics -DBUILD_WASM=OFF -DBUILD_NATIVE=ON && cmake --build build/native",
+    "build:emcc": "emcc cpp/physics/cloth_solver.cpp cpp/physics/fluid_solver.cpp cpp/physics/rigid_solver.cpp cpp/physics/bvh_builder.cpp cpp/physics/pathtracer_kernel.cpp -O3 -msimd128 -msse2 -ffast-math -flto -o wasm/vengiance-physics.js -s WASM=1 -s EXPORTED_FUNCTIONS='[\"_cloth_create\",\"_cloth_simulate\",\"_cloth_get_particles\",\"_cloth_get_particle_count\",\"_cloth_destroy\",\"_fluid_create\",\"_fluid_emit\",\"_fluid_simulate\",\"_fluid_get_particles\",\"_fluid_get_particle_count\",\"_fluid_clear\",\"_fluid_destroy\",\"_rigid_create\",\"_rigid_add_sphere\",\"_rigid_add_box\",\"_rigid_simulate\",\"_rigid_apply_force\",\"_rigid_set_position\",\"_rigid_get_x\",\"_rigid_get_y\",\"_rigid_get_z\",\"_rigid_get_count\",\"_rigid_destroy\",\"_bvh_create\",\"_bvh_build\",\"_bvh_traverse\",\"_bvh_destroy\",\"_pt_create\",\"_pt_render\",\"_pt_set_samples\",\"_pt_set_bounces\",\"_pt_destroy\"]' -s EXPORTED_RUNTIME_METHODS='[\"ccall\",\"getValue\"]' -s ALLOW_MEMORY_GROWTH=1 -s MAXIMUM_MEMORY=512MB -s FILESYSTEM=0 -s MODULARIZE=1 -s EXPORT_NAME=VengiancePhysics --closure 1",
+    "build:emcc:cloth": "emcc cpp/physics/cloth_solver.cpp -O3 -msimd128 -o wasm/cloth_solver.wasm -s WASM=1 -s EXPORTED_FUNCTIONS='[\"_cloth_create\",\"_cloth_simulate\",\"_cloth_get_particles\",\"_cloth_get_particle_count\",\"_cloth_destroy\"]' -s ALLOW_MEMORY_GROWTH=1 -s FILESYSTEM=0",
+    "build:emcc:fluid": "emcc cpp/physics/fluid_solver.cpp -O3 -msimd128 -o wasm/fluid_solver.wasm -s WASM=1 -s EXPORTED_FUNCTIONS='[\"_fluid_create\",\"_fluid_emit\",\"_fluid_simulate\",\"_fluid_get_particles\",\"_fluid_get_particle_count\",\"_fluid_clear\",\"_fluid_destroy\"]' -s ALLOW_MEMORY_GROWTH=1 -s FILESYSTEM=0",
+    "build:emcc:rigid": "emcc cpp/physics/rigid_solver.cpp -O3 -msimd128 -o wasm/rigid_solver.wasm -s WASM=1 -s EXPORTED_FUNCTIONS='[\"_rigid_create\",\"_rigid_add_sphere\",\"_rigid_add_box\",\"_rigid_simulate\",\"_rigid_apply_force\",\"_rigid_set_position\",\"_rigid_get_x\",\"_rigid_get_y\",\"_rigid_get_z\",\"_rigid_get_count\",\"_rigid_destroy\"]' -s ALLOW_MEMORY_GROWTH=1 -s FILESYSTEM=0",
+    "build:emcc:bvh": "emcc cpp/physics/bvh_builder.cpp -O3 -msimd128 -o wasm/bvh_solver.wasm -s WASM=1 -s EXPORTED_FUNCTIONS='[\"_bvh_create\",\"_bvh_build\",\"_bvh_traverse\",\"_bvh_destroy\"]' -s ALLOW_MEMORY_GROWTH=1 -s FILESYSTEM=0",
+    "build:emcc:pt": "emcc cpp/physics/pathtracer_kernel.cpp -O3 -msimd128 -o wasm/pt_solver.wasm -s WASM=1 -s EXPORTED_FUNCTIONS='[\"_pt_create\",\"_pt_render\",\"_pt_set_samples\",\"_pt_set_bounces\",\"_pt_destroy\"]' -s ALLOW_MEMORY_GROWTH=1 -s FILESYSTEM=0 -s TOTAL_STACK=256KB",
+    "build:single": "npm run build:emcc",
+    "test": "node test.js",
+    "prepublishOnly": "npm run build:all"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "files": [
+    "index.js",
+    "wasm/",
+    "cpp/"
+  ]
+}

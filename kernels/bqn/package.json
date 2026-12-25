@@ -1,0 +1,14 @@
+{
+  "name": "vritta-bqn-kernels",
+  "version": "1.0.0",
+  "description": "BQN/APL array math kernels for Vritta engine",
+  "main": "runner.js",
+  "scripts": {
+    "eval": "node runner.js",
+    "test": "node runner.js --test"
+  },
+  "dependencies": {
+    "@ktye/bqn": "^0.1.0"
+  },
+  "license": "MIT"
+}

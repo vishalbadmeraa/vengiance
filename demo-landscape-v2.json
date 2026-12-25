@@ -1,0 +1,106 @@
+{
+  "name": "landscape-v2",
+  "seed": 42,
+  "terrain": {
+    "type": "hills",
+    "width": 100,
+    "depth": 100,
+    "heightScale": 6
+  },
+  "sky": {
+    "preset": "clear",
+    "timeOfDay": 11
+  },
+  "camera": {
+    "position": [0, 5, 15],
+    "target": [0, 2, -10],
+    "fov": 50
+  },
+  "lighting": {
+    "sunIntensity": 4.0,
+    "ambientIntensity": 1.5
+  },
+  "fog": {
+    "density": 0.002,
+    "color": [0.7, 0.8, 0.9]
+  },
+  "trees": [
+    {
+      "species": "pine",
+      "count": 6,
+      "area": { "x": [-15, -8], "z": [-20, -10] },
+      "minSpacing": 4,
+      "params": { "heightScale": 0.35 },
+      "treeParams": {
+        "trunkLength": [10, 15],
+        "trunkRadius": [0.5, 0.8],
+        "primaryBranchCount": [8, 14],
+        "primaryBranchAngle": [20, 40],
+        "secondaryBranchCount": [2, 3],
+        "leafDensity": 300,
+        "leafSize": [0.15, 0.25],
+        "canopySpread": 0.5,
+        "conicalShape": true,
+        "droopAmount": 0.0,
+        "lodDistances": [30, 100],
+        "windPreset": "calm"
+      }
+    },
+    {
+      "species": "birch",
+      "count": 4,
+      "area": { "x": [8, 15], "z": [-22, -14] },
+      "minSpacing": 4,
+      "params": { "heightScale": 0.3 },
+      "treeParams": {
+        "trunkLength": [7, 10],
+        "trunkRadius": [0.4, 0.7],
+        "primaryBranchCount": [5, 8],
+        "primaryBranchAngle": [40, 60],
+        "secondaryBranchCount": [3, 5],
+        "leafDensity": 200,
+        "leafSize": [0.2, 0.35],
+        "canopySpread": 0.9,
+        "droopAmount": 0.15,
+        "lodDistances": [30, 100],
+        "windPreset": "breeze"
+      }
+    }
+  ],
+  "grass": {
+    "species": "fescue",
+    "count": 2000,
+    "area": { "x": [-25, 25], "z": [-25, 25] }
+  },
+  "rocks": {
+    "types": ["granite"],
+    "count": 10,
+    "area": { "x": [-10, 10], "z": [-5, 5] }
+  },
+  "water": {
+    "type": "lake",
+    "position": [0, 0, -3],
+    "width": 20,
+    "depth": 12
+  },
+  "wind": {
+    "direction": [1, 0, 0.3],
+    "strength": 0.7,
+    "preset": "breeze"
+  },
+  "lod": {
+    "distances": [30, 100],
+    "fadeDistance": 5,
+    "maxPerLevel": [50, 100, 200]
+  },
+  "rendering": {
+    "quality": "high",
+    "textures": true,
+    "shadows": true,
+    "leafAlphaTest": 0.5
+  },
+  "render": {
+    "maxSteps": 80,
+    "surfaceDist": 0.004
+  }
+}
